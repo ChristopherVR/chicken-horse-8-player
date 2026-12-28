@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Game.props" />
+  <PropertyGroup>
+    <AssemblyName>UchMorePlayers</AssemblyName>
+    <RootNamespace>MorePlayers</RootNamespace>
+    <!-- Releases get theirs from the build. BepInEx accepts three numbers. -->
+    <Version Condition="'$(Version)' == '' Or '$(Version)' == '1.0.0'">0.1.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MorePlayers.GameRules/MorePlayers.GameRules.csproj" />
+  </ItemGroup>
+  <!-- BepInEx wants the version in an attribute, so it has to be a constant. -->
+  <Target Name="WriteVersion" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <VersionFile>$(IntermediateOutputPath)PluginInfo.Version.cs</VersionFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(VersionFile)" Lines="namespace MorePlayers { public static partial class PluginInfo { public const string Version = &quot;$(Version)&quot;%3B } }" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(VersionFile)" />
+      <FileWrites Include="$(VersionFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

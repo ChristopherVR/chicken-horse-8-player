@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../UnityEngine.UI/UnityEngine.UI.csproj" />
+    <ProjectReference Include="../com.unity.multiplayer-hlapi.Runtime/com.unity.multiplayer-hlapi.Runtime.csproj" />
+  </ItemGroup>
+</Project>

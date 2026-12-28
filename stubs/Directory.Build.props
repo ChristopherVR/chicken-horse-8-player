@@ -1,0 +1,16 @@
+<Project>
+  <!-- Stand-ins for the game's assemblies, so that a computer without the game can build the mod. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <OutputPath>$(MSBuildThisFileDirectory)bin/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- Fields that are never set and private members that are never used. -->
+    <NoWarn>$(NoWarn);CS0169;CS0649;CS0626;CS0108;CS0114;CS0436</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.45" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

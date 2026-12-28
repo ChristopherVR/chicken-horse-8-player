@@ -1,0 +1,17 @@
+# Local copy of the game used by the in-game harness. Never commit game files.
+.sandbox/
+
+# Build output
+bin/
+obj/
+artifacts/
+TestResults/
+
+# Machine-specific paths
+Local.props
+
+# IDE
+.vs/
+.idea/
+.vscode/
+*.user

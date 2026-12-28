@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Game.props" />
+  <PropertyGroup>
+    <AssemblyName>UchMorePlayers.Harness</AssemblyName>
+    <RootNamespace>MorePlayers.Harness</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="InControl" HintPath="$(GameManaged)\InControl.dll" Private="false" />
+    <ProjectReference Include="../MorePlayers/MorePlayers.csproj" Private="false" />
+  </ItemGroup>
+</Project>

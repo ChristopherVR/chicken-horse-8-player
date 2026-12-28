@@ -1,0 +1,17 @@
+<Project>
+  <!-- For projects that run inside the game. -->
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" />
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.45" PrivateAssets="all" />
+    <Reference Include="Assembly-CSharp" HintPath="$(GameManaged)\Assembly-CSharp.dll" Private="false" Publicize="true" />
+    <Reference Include="com.unity.multiplayer-hlapi.Runtime" HintPath="$(GameManaged)\com.unity.multiplayer-hlapi.Runtime.dll" Private="false" Publicize="true" />
+    <Reference Include="UnityEngine.UI" HintPath="$(GameManaged)\UnityEngine.UI.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseGameStubs)' == 'true'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../stubs/Assembly-CSharp/Assembly-CSharp.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(UseGameStubs)' != 'true' And !Exists('$(GameManaged)\Assembly-CSharp.dll')" Text="Ultimate Chicken Horse not found at '$(GameDir)'. Copy Local.props.example to Local.props and set GameDir." />
+  </Target>
+</Project>

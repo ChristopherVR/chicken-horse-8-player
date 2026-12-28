@@ -1,0 +1,14 @@
+<Project>
+  <!-- Copy Local.props.example to Local.props to point at a different game folder. -->
+  <Import Project="$(MSBuildThisFileDirectory)Local.props" Condition="Exists('$(MSBuildThisFileDirectory)Local.props')" />
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == '' and '$(UCH_GAME_DIR)' != ''">$(UCH_GAME_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Ultimate Chicken Horse</GameDir>
+    <!-- dotnet build -p:UseGameStubs=true builds without the game. The harness needs the real one. -->
+    <GameManaged Condition="'$(UseGameStubs)' == 'true'">$(MSBuildThisFileDirectory)stubs/bin</GameManaged>
+    <GameManaged Condition="'$(GameManaged)' == ''">$(GameDir)\UltimateChickenHorse_Data\Managed</GameManaged>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

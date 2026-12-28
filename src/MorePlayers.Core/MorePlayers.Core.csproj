@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Everything that needs neither Unity nor the game, so it can be tested without starting it. -->
+  <PropertyGroup>
+    <AssemblyName>UchMorePlayers.Core</AssemblyName>
+    <RootNamespace>MorePlayers.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Mono.Cecil" Version="0.11.4" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

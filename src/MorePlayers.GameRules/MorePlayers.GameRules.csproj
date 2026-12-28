@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The list of limits in the game's code. It refers to the game with nameof only: a renamed method
+    is a compile error, and the tests can use the list without loading the game.
+  -->
+  <Import Project="../Game.props" />
+  <PropertyGroup>
+    <AssemblyName>UchMorePlayers.GameRules</AssemblyName>
+    <RootNamespace>MorePlayers.GameRules</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MorePlayers.Core/MorePlayers.Core.csproj" />
+  </ItemGroup>
+</Project>

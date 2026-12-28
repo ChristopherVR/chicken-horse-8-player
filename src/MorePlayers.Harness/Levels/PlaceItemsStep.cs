@@ -14,6 +14,7 @@ namespace MorePlayers.Harness.Levels
         private const float SettleSeconds = 0.5f;
         private const float MoveSeconds = 0.1f;
         private const float ReactSeconds = 1;
+        private const float ReachAroundBlock = 6;
         private const int MostTries = 250;
 
         /// <summary>Some items need a surface on one side, so turn them now and then.</summary>
@@ -44,7 +45,7 @@ namespace MorePlayers.Harness.Levels
                     yield return kit.Press(pad, VirtualPad.Rotate);
                 }
 
-                player.CursorInstance.transform.position = RandomPointIn(bounds, random);
+                player.CursorInstance.transform.position = RandomPointIn(tries % 2 == 0 ? AroundSomeBlock(random) ?? bounds : bounds, random);
                 yield return kit.Wait.Seconds(MoveSeconds);
                 if (match.ItemOf(player) != null && match.ItemOf(player).CanPlace())
                 {
@@ -54,6 +55,13 @@ namespace MorePlayers.Harness.Levels
             }
 
             kit.Report.Expect(match.ItemOf(player) == null, $"player {player.networkNumber} places the item", $"{tries} tries");
+        }
+
+        /// <summary>Honey and barbed wire have to stick to something, and some levels are nearly empty.</summary>
+        private static Bounds? AroundSomeBlock(System.Random random)
+        {
+            var blocks = Object.FindObjectsOfType<Placeable>().Where(block => block.Placed).ToList();
+            return blocks.Count == 0 ? (Bounds?)null : new Bounds(blocks[random.Next(blocks.Count)].transform.position, Vector3.one * ReachAroundBlock);
         }
 
         private static Vector3 RandomPointIn(Bounds bounds, System.Random random) => new Vector3(

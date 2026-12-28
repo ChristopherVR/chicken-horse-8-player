@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using MorePlayers.Harness.Input;
 using MorePlayers.Harness.Stages;
 using UnityEngine;
 
@@ -13,10 +12,6 @@ namespace MorePlayers.Harness.Levels
         private const float StartSeconds = 45;
         private const float SettleSeconds = 0.3f;
         private const float RunSeconds = 0.6f;
-
-        /// <summary>The game ignores the button for a second after it has shown the board.</summary>
-        private const float ScoreboardSeconds = 3;
-
         private const float LeastDistanceApart = 0.05f;
         private const float LeastDistanceRun = 0.2f;
 
@@ -38,8 +33,6 @@ namespace MorePlayers.Harness.Levels
             var large = Enumerable.Range(0, racers.Count).Select(i => match.Control.LevelLayout.GetLargeCharacterSpawnPosition(i, racers.Count));
             kit.Report.ExpectAll(large.Distinct().Count(), "large characters have their own places to start");
 
-            yield return LookAtScoreboard(match);
-
             // Both ways, so that a wall on one side is not a failure.
             yield return Push(racers, Vector2.right);
             yield return Push(racers, Vector2.left);
@@ -51,22 +44,6 @@ namespace MorePlayers.Harness.Levels
 
             // Some levels start on a narrow platform.
             racers.ForEach(racer => racer.Return());
-        }
-
-        /// <summary>Everyone presses the button in turn. The board only has to come up and go away again.</summary>
-        private IEnumerator LookAtScoreboard(Match match)
-        {
-            var board = match.Control.graphScoreBoardInstance;
-            foreach (var player in match.Players)
-            {
-                var pad = kit.Pads.Of(player.LocalPlayer);
-                pad.Hold(VirtualPad.Scoreboard);
-                yield return kit.Wait.AtMost(ScoreboardSeconds, () => board.Showing);
-                var died = player.CharacterInstance.Dead;
-                kit.Report.Expect(board.Showing || died, $"player {player.networkNumber} opens the scoreboard", died ? "died in the level, so the game does not allow it" : string.Empty);
-                pad.Release(VirtualPad.Scoreboard);
-                yield return kit.Wait.AtMost(ScoreboardSeconds, () => !board.Showing);
-            }
         }
 
         private IEnumerator Push(IReadOnlyList<Racer> racers, Vector2 direction)

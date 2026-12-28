@@ -60,7 +60,10 @@ namespace MorePlayers.Harness
             var report = new Report(options, limit);
             var evidence = new Evidence(options.OutputFolder);
             var kit = new StageKit(options, report, new Waiter(() => Time.realtimeSinceStartup), new PadRack(), evidence);
-            var steps = new ILevelStep[] { new PickItemsStep(kit), new PlaceItemsStep(kit), new RaceStep(kit), new ScoreStep(kit), new SecondRoundStep(kit) };
+            var steps = new ILevelStep[]
+            {
+                new ScoreboardStep(kit), new PickItemsStep(kit), new PlaceItemsStep(kit), new RaceStep(kit), new ScoreStep(kit), new SecondRoundStep(kit),
+            };
 
             var sequence = new StageSequence(report, Debug.Log);
             sequence.Add(new MainMenuStage(kit, limit));

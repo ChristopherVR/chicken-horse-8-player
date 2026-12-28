@@ -23,12 +23,13 @@ if ($LASTEXITCODE) { throw 'The build failed.' }
 if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
 New-Item -ItemType Directory $plugin | Out-Null
 Expand-Archive (& "$PSScriptRoot/Get-BepInEx.ps1" $OutputFolder) $staging -Force
-Remove-Item (Join-Path $staging 'changelog.txt')
-Copy-Item "$repo/src/MorePlayers/bin/Stubs/UchMorePlayers*.dll" $plugin
-Copy-Item "$repo/README.md" $plugin
-Copy-Item "$repo/third-party" $plugin -Recurse
+# Only what the game loads. The .xml files are documentation for programmers.
+Remove-Item (Join-Path $staging 'changelog.txt'), (Join-Path $staging 'BepInEx/core/*.xml')
+Copy-Item "$repo/src/MorePlayers/bin/Stubs/UchMorePlayers.dll" $plugin
+Get-ChildItem "$repo/third-party" | Sort-Object { $_.Extension -ne '.md' }, Name | ForEach-Object { "===== $($_.BaseName) =====`n"; Get-Content $_ -Raw } |
+    Set-Content (Join-Path $plugin 'LICENSES.txt')
 
 # Not Compress-Archive: it leaves out files that start with a dot on Linux.
 if (Test-Path $zip) { Remove-Item $zip }
-[IO.Compression.ZipFile]::CreateFromDirectory([IO.Path]::GetFullPath($staging), [IO.Path]::GetFullPath($zip))
+[IO.Compression.ZipFile]::CreateFromDirectory([IO.Path]::GetFullPath($staging), [IO.Path]::GetFullPath($zip), [IO.Compression.CompressionLevel]::SmallestSize, $false)
 "Packed $zip"

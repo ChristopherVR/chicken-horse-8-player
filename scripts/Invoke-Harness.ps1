@@ -45,8 +45,9 @@ if ($Package) {
     Expand-Archive $Package $Sandbox -Force
 }
 $plugins = New-Item -ItemType Directory -Force "$Sandbox\BepInEx\plugins\MorePlayers"
+Remove-Item "$plugins\UchMorePlayers.*.dll" # The parts of releases before 0.1.3, and an old harness.
 Copy-Item "$repo\src\MorePlayers.Harness\bin\Release\netstandard2.1\UchMorePlayers.Harness.dll" $plugins
-if (-not $Package) { Copy-Item "$repo\src\MorePlayers\bin\Release\netstandard2.1\UchMorePlayers*.dll" $plugins }
+if (-not $Package) { Copy-Item "$repo\src\MorePlayers\bin\Release\netstandard2.1\UchMorePlayers.dll" $plugins }
 $config = New-Item -ItemType Directory -Force "$Sandbox\BepInEx\config"
 Set-Content "$config\christophervr.uch.moreplayers.cfg" "[General]`nMaxPlayers = $MaxPlayers"
 

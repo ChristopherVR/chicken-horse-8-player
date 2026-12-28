@@ -1,6 +1,6 @@
 # Third-party software in the release
 
-A release contains [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) as its authors published it, without changes. The license of each part is next to this file.
+A release contains [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) as its authors published it, without its documentation files. The licenses of its parts are in this folder, and in `LICENSES.txt` in a release.
 
 | Part | Files | License |
 | --- | --- | --- |

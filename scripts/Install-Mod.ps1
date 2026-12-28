@@ -28,5 +28,5 @@ if (-not (Test-Path "$GameDir\BepInEx\core\BepInEx.dll")) {
 dotnet build "$repo\src\MorePlayers" -c Release -v q --nologo
 if ($LASTEXITCODE) { throw 'The build failed.' }
 New-Item -ItemType Directory -Force $target | Out-Null
-Copy-Item "$repo\src\MorePlayers\bin\Release\netstandard2.1\UchMorePlayers*.dll" $target
+Copy-Item "$repo\src\MorePlayers\bin\Release\netstandard2.1\UchMorePlayers.dll" $target
 "Installed in $target. The limit is in BepInEx\config\christophervr.uch.moreplayers.cfg after the first start."

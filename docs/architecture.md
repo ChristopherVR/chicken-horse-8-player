@@ -22,6 +22,8 @@ The game is a Unity 2021.3 game that runs on Mono, so its code is plain .NET in 
 | `MorePlayers.Harness` | A second plugin that plays the game and reports | MorePlayers |
 | `MorePlayers.Tests` | Tests that run without the game | GameRules |
 
+The build merges Core and GameRules into `UchMorePlayers.dll`, so the mod is one file.
+
 A feature implements `IFeature` and gets what it needs through its constructor. It changes the game only through `IGameHooks`. If any feature throws while installing, `Plugin` disposes the hooks, which undoes all of them.
 
 ## Building without the game

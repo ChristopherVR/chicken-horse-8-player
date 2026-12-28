@@ -1,35 +1,52 @@
 <#
 .SYNOPSIS
-    Makes the zip of a release: the mod, BepInEx and the licenses. Unpacked in the game folder, it is
-    all that a player needs. Builds without the game.
+    Makes the zips of a release and returns their paths. Unpacked in the game folder, either is all that
+    a player needs. Builds without the game.
+.DESCRIPTION
+    Standalone  UchMorePlayers-<version>.zip: the mod starts by itself.
+    BepInEx     UchMorePlayers-BepInEx-<version>.zip: the mod is a BepInEx plugin, next to other mods.
 .EXAMPLE
     ./scripts/New-Package.ps1 -Version 0.1.5
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version,
+    [ValidateSet('Standalone', 'BepInEx')][string[]]$Edition = @('Standalone', 'BepInEx'),
     [string]$OutputFolder = (Join-Path $PSScriptRoot '../artifacts')
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
-$staging = Join-Path $OutputFolder 'package'
-$plugin = Join-Path $staging 'BepInEx/plugins/MorePlayers'
-$zip = Join-Path $OutputFolder "UchMorePlayers-$Version.zip"
+$OutputFolder = [IO.Path]::GetFullPath($OutputFolder)
+$loader = & "$PSScriptRoot/Get-BepInEx.ps1" $OutputFolder
 
-dotnet build "$repo/src/MorePlayers" -c Release -p:UseGameStubs=true -p:Version=$Version --nologo
-if ($LASTEXITCODE) { throw 'The build failed.' }
+foreach ($name in $Edition) {
+    $project = "$repo/src/MorePlayers.$name"
+    dotnet build $project -c Release -p:UseGameStubs=true -p:Version=$Version -v q --nologo | Out-Host
+    if ($LASTEXITCODE) { throw "Building $name failed." }
 
-# Start empty, so that nothing of an earlier package comes along.
-if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
-New-Item -ItemType Directory $plugin | Out-Null
-Expand-Archive (& "$PSScriptRoot/Get-BepInEx.ps1" $OutputFolder) $staging -Force
-# Only what the game loads. The .xml files are documentation for programmers.
-Remove-Item (Join-Path $staging 'changelog.txt'), (Join-Path $staging 'BepInEx/core/*.xml')
-Copy-Item "$repo/src/MorePlayers/bin/Stubs/UchMorePlayers.dll" $plugin
-Get-ChildItem "$repo/third-party" | Sort-Object { $_.Extension -ne '.md' }, Name | ForEach-Object { "===== $($_.BaseName) =====`n"; Get-Content $_ -Raw } |
-    Set-Content (Join-Path $plugin 'LICENSES.txt')
+    # Start empty, so that nothing of an earlier package comes along.
+    $staging = Join-Path $OutputFolder "package/$name"
+    if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
+    Expand-Archive $loader $staging -Force
 
-# Not Compress-Archive: it leaves out files that start with a dot on Linux.
-if (Test-Path $zip) { Remove-Item $zip }
-[IO.Compression.ZipFile]::CreateFromDirectory([IO.Path]::GetFullPath($staging), [IO.Path]::GetFullPath($zip), [IO.Compression.CompressionLevel]::SmallestSize, $false)
-"Packed $zip"
+    # Only what the game loads. The .xml files are documentation for programmers.
+    if ($name -eq 'BepInEx') {
+        Remove-Item "$staging/changelog.txt", "$staging/BepInEx/core/*.xml"
+        $target = New-Item -ItemType Directory "$staging/BepInEx/plugins/MorePlayers"
+        $zip = Join-Path $OutputFolder "UchMorePlayers-BepInEx-$Version.zip"
+    }
+    else {
+        Get-ChildItem $staging -Force -Exclude winhttp.dll | Remove-Item -Recurse -Force
+        Copy-Item "$project/doorstop_config.ini" $staging
+        $target = $staging
+        $zip = Join-Path $OutputFolder "UchMorePlayers-$Version.zip"
+    }
+    Copy-Item "$project/bin/Stubs/UchMorePlayers.dll" $target
+    Get-ChildItem "$repo/third-party" | Sort-Object { $_.Extension -ne '.md' }, Name | ForEach-Object { "===== $($_.BaseName) =====`n"; Get-Content $_ -Raw } |
+        Set-Content "$target/UchMorePlayers.licenses.txt"
+
+    # Not Compress-Archive: it leaves out files that start with a dot on Linux.
+    if (Test-Path $zip) { Remove-Item $zip }
+    [IO.Compression.ZipFile]::CreateFromDirectory($staging, $zip, [IO.Compression.CompressionLevel]::SmallestSize, $false)
+    $zip
+}

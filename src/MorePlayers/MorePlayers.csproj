@@ -1,23 +1,22 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The mod without a way to start it. MorePlayers.Standalone and MorePlayers.BepInEx do that. -->
   <Import Project="../Game.props" />
   <PropertyGroup>
-    <AssemblyName>UchMorePlayers</AssemblyName>
+    <AssemblyName>UchMorePlayers.Mod</AssemblyName>
     <RootNamespace>MorePlayers</RootNamespace>
     <!-- Releases get theirs from the build. BepInEx accepts three numbers. -->
     <Version Condition="'$(Version)' == '' Or '$(Version)' == '1.0.0'">0.1.0</Version>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Merged into this assembly, so projects that use it must not get them a second time. -->
-    <ProjectReference Include="../MorePlayers.Core/MorePlayers.Core.csproj" Private="false" PrivateAssets="all" />
-    <ProjectReference Include="../MorePlayers.GameRules/MorePlayers.GameRules.csproj" Private="false" PrivateAssets="all" />
-    <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.49" PrivateAssets="all" />
+    <ProjectReference Include="../MorePlayers.GameRules/MorePlayers.GameRules.csproj" />
+    <PackageReference Include="MonoMod.RuntimeDetour" Version="$(MonoModVersion)" PrivateAssets="all" />
   </ItemGroup>
   <!-- BepInEx wants the version in an attribute, so it has to be a constant. -->
   <Target Name="WriteVersion" BeforeTargets="CoreCompile">
     <PropertyGroup>
-      <VersionFile>$(IntermediateOutputPath)PluginInfo.Version.cs</VersionFile>
+      <VersionFile>$(IntermediateOutputPath)ModInfo.Version.cs</VersionFile>
     </PropertyGroup>
-    <WriteLinesToFile File="$(VersionFile)" Lines="namespace MorePlayers { public static partial class PluginInfo { public const string Version = &quot;$(Version)&quot;%3B } }" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <WriteLinesToFile File="$(VersionFile)" Lines="namespace MorePlayers { public static partial class ModInfo { public const string Version = &quot;$(Version)&quot;%3B } }" Overwrite="true" WriteOnlyWhenDifferent="true" />
     <ItemGroup>
       <Compile Include="$(VersionFile)" />
       <FileWrites Include="$(VersionFile)" />

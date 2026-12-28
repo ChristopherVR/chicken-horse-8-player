@@ -6,6 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="InControl" HintPath="$(GameManaged)\InControl.dll" Private="false" />
-    <ProjectReference Include="../MorePlayers/MorePlayers.csproj" Private="false" />
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" PrivateAssets="all" />
+    <!-- Works with both editions: what it uses of the mod is the same in either. -->
+    <ProjectReference Include="../MorePlayers.Standalone/MorePlayers.Standalone.csproj" Private="false" Aliases="global,Mod" />
   </ItemGroup>
 </Project>

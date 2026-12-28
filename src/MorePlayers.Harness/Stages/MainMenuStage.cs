@@ -1,6 +1,5 @@
 using System.Collections;
 using InControl;
-using MorePlayers.Core;
 using MorePlayers.Harness.Input;
 using UnityEngine;
 
@@ -17,13 +16,8 @@ namespace MorePlayers.Harness.Stages
         private const int MostPresses = 80;
 
         private readonly StageKit kit;
-        private readonly PlayerLimit limit;
 
-        public MainMenuStage(StageKit kit, PlayerLimit limit)
-        {
-            this.kit = kit;
-            this.limit = limit;
-        }
+        public MainMenuStage(StageKit kit) => this.kit = kit;
 
         public string Name => "menu";
 
@@ -31,8 +25,9 @@ namespace MorePlayers.Harness.Stages
 
         public IEnumerator Run()
         {
-            kit.Report.Expect(limit.Max >= kit.Options.Players, "the mod allows enough players", limit.ToString());
             yield return kit.Wait.Until("the main menu", LoadSeconds, () => InputManager.IsSetup && Menu != null && GameState.GetInstance().started);
+            var limit = GameSettings.GetInstance().MaxPlayers;
+            kit.Report.Expect(limit == kit.Options.MaxPlayers, "the game has the limit from the mod's settings", $"{limit}");
             yield return kit.Wait.Seconds(SettleSeconds);
 
             kit.Pads.PlugIn(kit.Options.Players);

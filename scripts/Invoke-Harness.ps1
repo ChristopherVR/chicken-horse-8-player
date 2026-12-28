@@ -6,6 +6,8 @@
 .EXAMPLE
     ./scripts/Invoke-Harness.ps1 -Levels All -Instances 4    # Every level, four games side by side.
 .EXAMPLE
+    ./scripts/Invoke-Harness.ps1 -Edition BepInEx    # Not the main edition, but the one for BepInEx.
+.EXAMPLE
     ./scripts/Invoke-Harness.ps1 -Package UchMorePlayers-0.1.5.zip    # A release instead of your own build.
 .EXAMPLE
     ./scripts/Invoke-Harness.ps1 -Players 4 -MaxPlayers 4    # The untouched game, as a baseline.
@@ -19,13 +21,14 @@ param(
     [string]$Sandbox = (Join-Path $PSScriptRoot '..\.sandbox\game'),
     [string]$Name = "$Players-of-$MaxPlayers",
     [int]$TimeoutSeconds = 540,
+    [ValidateSet('Standalone', 'BepInEx')][string]$Edition = 'Standalone',
     [string]$Package,
     [switch]$SkipBuild
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
 $Sandbox = [IO.Path]::GetFullPath($Sandbox)
-if (-not (Test-Path "$Sandbox\BepInEx")) { throw 'Run scripts/New-Sandbox.ps1 first.' }
+if (-not (Test-Path "$Sandbox\UltimateChickenHorse.exe")) { throw 'Run scripts/New-Sandbox.ps1 first.' }
 
 $allLevels = 'FARM', 'ROOFTOPS', 'OLDMANSION', 'WATERFALL', 'PYRAMID', 'WINDMILL', 'METALPLANT', 'ICEBERG', 'DANCEPARTY', 'PIER',
     'BLANKLEVEL', 'JUNGLETEMPLE', 'VOLCANO', 'CRUMBLINGBRIDGE', 'NUCLEARPLANT', 'TRONLEVEL', 'SPACELEVEL', 'BALLROOM',
@@ -38,18 +41,26 @@ if (-not $SkipBuild) {
     dotnet build "$repo\src\MorePlayers.Harness" -c Release -v q --nologo | Out-Host
     if ($LASTEXITCODE) { throw 'The build failed.' }
 }
+if (-not $Package) { $Package = & "$PSScriptRoot/New-Package.ps1" -Version 0.1.0 -Edition $Edition }
 
-# As for a player who has no BepInEx yet: everything has to come out of the package.
-if ($Package) {
-    Remove-Item "$Sandbox\BepInEx", "$Sandbox\winhttp.dll", "$Sandbox\doorstop_config.ini", "$Sandbox\.doorstop_version" -Recurse -Force -ErrorAction Ignore
-    Expand-Archive $Package $Sandbox -Force
+# As for a new player: everything has to come out of the package.
+& "$PSScriptRoot/Remove-Mod.ps1" $Sandbox -WithBepInEx
+Expand-Archive $Package $Sandbox -Force
+$harness = "$repo\src\MorePlayers.Harness\bin\Release\netstandard2.1\UchMorePlayers.Harness.dll"
+if (Test-Path "$Sandbox\BepInEx") {
+    Copy-Item $harness "$Sandbox\BepInEx\plugins\MorePlayers"
+    New-Item -ItemType Directory -Force "$Sandbox\BepInEx\config" | Out-Null
+    $settings = "$Sandbox\BepInEx\config\christophervr.uch.moreplayers.cfg"
+    $logs = "$Sandbox\BepInEx\LogOutput.log*"
+    $start = @()
 }
-$plugins = New-Item -ItemType Directory -Force "$Sandbox\BepInEx\plugins\MorePlayers"
-Remove-Item "$plugins\UchMorePlayers.*.dll" # The parts of releases before 0.1.3, and an old harness.
-Copy-Item "$repo\src\MorePlayers.Harness\bin\Release\netstandard2.1\UchMorePlayers.Harness.dll" $plugins
-if (-not $Package) { Copy-Item "$repo\src\MorePlayers\bin\Release\netstandard2.1\UchMorePlayers.dll" $plugins }
-$config = New-Item -ItemType Directory -Force "$Sandbox\BepInEx\config"
-Set-Content "$config\christophervr.uch.moreplayers.cfg" "[General]`nMaxPlayers = $MaxPlayers"
+else {
+    Copy-Item $harness $Sandbox
+    $settings = "$Sandbox\UchMorePlayers.cfg"
+    $logs = "$Sandbox\UchMorePlayers*.log"
+    $start = '--doorstop-target-assembly', 'UchMorePlayers.Harness.dll' # Starts the mod, then itself.
+}
+Set-Content $settings "[General]`nMaxPlayers = $MaxPlayers"
 
 $results = "$repo\.sandbox\results\$Name"
 if (Test-Path $results) { Remove-Item $results -Recurse -Force }
@@ -58,14 +69,14 @@ $games = foreach ($i in 0..($Instances - 1)) {
     $mine = @(for ($l = $i; $l -lt $Levels.Count; $l += $Instances) { $Levels[$l] })
     $out = "$results\$i"
     New-Item -ItemType Directory $out | Out-Null
-    $arguments = @(
+    $arguments = $start + @(
         '-screen-fullscreen', '0', '-screen-width', '1280', '-screen-height', '720',
         '-logFile', "`"$out\Player.log`"",
-        '-harness', "players=$Players", "levels=$($mine -join ',')", "instance=$i", "`"out=$out`""
+        '-harness', "players=$Players", "max=$MaxPlayers", "levels=$($mine -join ',')", "instance=$i", "`"out=$out`""
     )
     $process = Start-Process "$Sandbox\UltimateChickenHorse.exe" $arguments -WorkingDirectory $Sandbox -PassThru
 
-    # BepInEx cannot start twice at the same moment, so wait until this game has loaded the mod.
+    # Loaders cannot start twice at the same moment, so wait until this game has loaded the mod.
     $loaded = $false
     foreach ($attempt in 1..60) {
         $loaded = (Test-Path "$out\Player.log") -and (Select-String -Path "$out\Player.log" -Pattern 'Stage: ' -SimpleMatch -Quiet)
@@ -91,7 +102,7 @@ foreach ($game in $games) {
     if (-not (Test-Path "$($game.Out)\report.json")) {
         $allPassed = $false
         "NO REPORT for $($game.Levels -join ', '). See $($game.Out)\Player.log"
-        Select-String -Path "$Sandbox\BepInEx\LogOutput.log" -Pattern '\[Error' -Context 0, 3 | Out-String
+        Select-String -Path $logs -Pattern 'Error' -Context 0, 3 | Out-String
         continue
     }
 
@@ -105,6 +116,6 @@ foreach ($game in $games) {
     $report.exceptions | ForEach-Object { "  EXCEPTION $(($_ -split "`n" | Select-Object -First 4) -join ' | ')" }
 }
 
-Copy-Item "$Sandbox\BepInEx\LogOutput.log*" $results -ErrorAction Ignore
+Copy-Item $logs $results -ErrorAction Ignore
 "Results: $results"
 exit ($allPassed ? 0 : 1)

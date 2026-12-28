@@ -1,6 +1,5 @@
 using System;
-using BepInEx;
-using BepInEx.Bootstrap;
+using MorePlayers.Core;
 using MorePlayers.Harness.Input;
 using MorePlayers.Harness.Levels;
 using MorePlayers.Harness.Reporting;
@@ -8,28 +7,29 @@ using MorePlayers.Harness.Running;
 using MorePlayers.Harness.Stages;
 using MorePlayers.Hooks;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-namespace MorePlayers.Harness
+namespace MorePlayers.Harness.Starting
 {
-    /// <summary>Where BepInEx starts the harness. Puts the parts together and ticks the run.</summary>
-    [BepInPlugin(HarnessInfo.Id, HarnessInfo.Name, PluginInfo.Version)]
-    [BepInDependency(PluginInfo.Id)]
-    public sealed class HarnessPlugin : BaseUnityPlugin
+    /// <summary>Starts a run if the command line asks for one. Puts the parts together.</summary>
+    internal sealed class HarnessStarter
     {
-        private HarnessRun run;
+        private readonly IModLog log;
 
-        private void Awake()
+        public HarnessStarter(IModLog log) => this.log = log;
+
+        public void Start()
         {
             if (Application.productName != HarnessInfo.SandboxProductName)
             {
-                Logger.LogError("The harness only runs in the sandbox copy of the game. Doing nothing.");
+                log.Error("The harness only runs in the sandbox copy of the game. Doing nothing.");
                 return;
             }
 
             var options = new RunOptionsParser().Parse(Environment.GetCommandLineArgs());
             if (options == null)
             {
-                Logger.LogInfo($"No {RunOptionsParser.Switch} argument, so the game runs normally.");
+                log.Info($"No {RunOptionsParser.Switch} argument, so the game runs normally.");
                 return;
             }
 
@@ -37,27 +37,30 @@ namespace MorePlayers.Harness
             try
             {
                 new SandboxIsolation(options).Install(new MonoModGameHooks(new GameCode(typeof(LobbyManager).Assembly)));
-                run = CreateRun(options, ((Plugin)Chainloader.PluginInfos[PluginInfo.Id].Instance).Limit);
+                RunFromFirstScene(CreateRun(options));
             }
             catch (Exception e)
             {
-                Logger.LogError($"The harness could not start. {e}");
+                log.Error($"The harness could not start. {e}");
                 Application.Quit(HarnessRun.Failure);
             }
         }
 
-        private void Update()
+        /// <summary>Objects made before the first scene do not always survive it.</summary>
+        private static void RunFromFirstScene(HarnessRun run)
         {
-            if (run != null && !run.Tick())
+            void OnLoaded(Scene scene, LoadSceneMode mode)
             {
-                Application.Quit(run.ExitCode);
-                run = null;
+                SceneManager.sceneLoaded -= OnLoaded;
+                HarnessRunner.Create(run);
             }
+
+            SceneManager.sceneLoaded += OnLoaded;
         }
 
-        private static HarnessRun CreateRun(RunOptions options, Core.PlayerLimit limit)
+        private static HarnessRun CreateRun(RunOptions options)
         {
-            var report = new Report(options, limit);
+            var report = new Report(options);
             var evidence = new Evidence(options.OutputFolder);
             var kit = new StageKit(options, report, new Waiter(() => Time.realtimeSinceStartup), new PadRack(), evidence);
             var steps = new ILevelStep[]
@@ -66,7 +69,7 @@ namespace MorePlayers.Harness
             };
 
             var sequence = new StageSequence(report, Debug.Log);
-            sequence.Add(new MainMenuStage(kit, limit));
+            sequence.Add(new MainMenuStage(kit));
             sequence.Add(new TreehouseStage(kit));
             sequence.Add(new CouchStage(kit));
             foreach (var level in options.Levels)

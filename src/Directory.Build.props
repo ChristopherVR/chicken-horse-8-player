@@ -5,6 +5,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <DebugType>embedded</DebugType>
+    <MonoModVersion>22.1.29.1</MonoModVersion>
+    <CecilVersion>0.11.4</CecilVersion>
   </PropertyGroup>
   <!-- Apart from the normal build, so that neither picks up the other's files. -->
   <PropertyGroup Condition="'$(UseGameStubs)' == 'true'">

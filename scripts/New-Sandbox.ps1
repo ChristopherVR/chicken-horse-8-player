@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Makes a separate copy of the game for the test harness, with BepInEx installed.
+    Makes a separate copy of the game for the test harness. Invoke-Harness.ps1 puts the mod in it.
 .DESCRIPTION
     The copy is renamed inside its Unity settings, so it uses its own save folder and registry
     key. The installed game and its saves are never touched.
@@ -18,12 +18,9 @@ $newName = 'Ultimate Chicken Tests' # Must be as long as the old name: it is pat
 if (-not (Test-Path "$GameDir\UltimateChickenHorse.exe")) { throw "No game at '$GameDir'. Pass -GameDir." }
 $Sandbox = [IO.Path]::GetFullPath($Sandbox)
 
-robocopy $GameDir $Sandbox /E /XD BepInEx /NFL /NDL /NJH /NJS /NP /MT:16 | Out-Null
+robocopy $GameDir $Sandbox /E /XD BepInEx /XF winhttp.dll doorstop_config.ini .doorstop_version UchMorePlayers* /NFL /NDL /NJH /NJS /NP /MT:16 | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "Copying the game failed (robocopy $LASTEXITCODE)." }
 $global:LASTEXITCODE = 0
-
-$zip = & "$PSScriptRoot/Get-BepInEx.ps1" (Split-Path $Sandbox)
-Expand-Archive $zip $Sandbox -Force
 
 # Lets the copy start without going through the Steam client's launcher.
 Set-Content "$Sandbox\steam_appid.txt" '386940' -NoNewline

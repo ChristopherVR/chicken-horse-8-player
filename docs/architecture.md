@@ -2,7 +2,14 @@
 
 ## How the mod gets in
 
-The game is a Unity 2021.3 game that runs on Mono, so its code is plain .NET in `UltimateChickenHorse_Data/Managed/Assembly-CSharp.dll`. BepInEx starts with the game through `winhttp.dll`, loads the plugins in `BepInEx/plugins` before the first scene, and calls `Plugin.Awake`. That is the entry point. From there the mod changes methods in memory with MonoMod, which comes with BepInEx. No game file is modified.
+The game is a Unity 2021.3 game that runs on Mono, so its code is plain .NET in `UltimateChickenHorse_Data/Managed/Assembly-CSharp.dll`. The game has no support for mods, so something has to start one from outside. In both editions that is `winhttp.dll` ([Unity Doorstop](https://github.com/NeighTools/UnityDoorstop)): Windows loads it with the game, and it runs the .NET assembly named in `doorstop_config.ini`.
+
+| Edition | Doorstop runs | Entry point |
+| --- | --- | --- |
+| Standalone, the main one | `UchMorePlayers.dll` | `Doorstop.Entrypoint.Start`. That is before Unity works, so `EngineStart` hooks a method that the engine calls just before the first scene, and starts the mod there. |
+| BepInEx | BepInEx, which loads `BepInEx/plugins` | `Plugin.Awake` |
+
+Both only provide a log and the settings, and then call `Mod.Start`. From there the mod changes methods in memory with MonoMod. No game file is modified.
 
 ## Where the limit of 4 is
 
@@ -18,13 +25,15 @@ The game is a Unity 2021.3 game that runs on Mono, so its code is plain .NET in 
 | --- | --- | --- |
 | `MorePlayers.Core` | The limit, rules and how they rewrite code, layout sums | Mono.Cecil |
 | `MorePlayers.GameRules` | The list of constants, one `RuleSet` per area | Core, and the game for `nameof` only |
-| `MorePlayers` | `Plugin`, which puts the parts together; `Features`, one per part of the game; `Hooks`, the only code that knows MonoMod | GameRules |
-| `MorePlayers.Harness` | A second plugin that plays the game and reports | MorePlayers |
+| `MorePlayers` | `Mod`, which puts the parts together; `Features`, one per part of the game; `Hooks`, the only code that changes the game | GameRules, MonoMod |
+| `MorePlayers.Standalone` | Starts the mod without a mod loader | MorePlayers |
+| `MorePlayers.BepInEx` | Starts the mod as a BepInEx plugin | MorePlayers, BepInEx |
+| `MorePlayers.Harness` | Plays the game and reports, with either edition | MorePlayers.Standalone |
 | `MorePlayers.Tests` | Tests that run without the game | GameRules |
 
-The build merges Core and GameRules into `UchMorePlayers.dll`, so the mod is one file.
+`src/Edition.props` and `src/Edition.targets` merge everything an edition needs into one `UchMorePlayers.dll`. For Standalone that includes MonoMod and Mono.Cecil, which BepInEx otherwise provides.
 
-A feature implements `IFeature` and gets what it needs through its constructor. It changes the game only through `IGameHooks`. If any feature throws while installing, `Plugin` disposes the hooks, which undoes all of them.
+A feature implements `IFeature` and gets what it needs through its constructor. It changes the game only through `IGameHooks`. If any feature throws while installing, `Mod` disposes the hooks, which undoes all of them.
 
 ## Building without the game
 
@@ -32,7 +41,7 @@ The game's assemblies may not be shared, so the build server compiles against `s
 
 `StubTests` compares the stubs with the installed game. When the mod starts to use another member of the game, the normal build works and the build with stubs fails until the member is added to `stubs`.
 
-`scripts/New-Package.ps1` makes the zip of a release. `.github/workflows/release.yml` runs it on every push to `main`, after the tests that do not need the game. `Invoke-Harness.ps1 -Package <zip>` plays a release.
+`scripts/New-Package.ps1` makes the zips of a release. `.github/workflows/release.yml` runs it on every push to `main`, after the tests that do not need the game. `Invoke-Harness.ps1` always plays a zip: a new one, or a release with `-Package <zip>`.
 
 ## After a game update
 

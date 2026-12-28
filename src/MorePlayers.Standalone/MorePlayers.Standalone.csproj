@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The main edition. Needs no mod loader, so it brings the libraries that BepInEx would provide. -->
+  <Import Project="../Edition.props" />
+  <PropertyGroup>
+    <RootNamespace>MorePlayers.Standalone</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MonoMod.RuntimeDetour" Version="$(MonoModVersion)" PrivateAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="MonoMod.Utils" Version="$(MonoModVersion)" PrivateAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="Mono.Cecil" Version="$(CecilVersion)" PrivateAssets="all" GeneratePathProperty="true" />
+    <!-- For the hook on the start of the engine. -->
+    <Publicize Include="UnityEngine.CoreModule" PublicizeTarget="All" PublicizeCompilerGenerated="false" IncludeOriginalAttributesAttribute="false" Strip="false" />
+  </ItemGroup>
+  <!-- The .NET Framework builds: the .NET Standard ones need assemblies that the game does not have. -->
+  <ItemGroup>
+    <MergedLibrary Include="$(PkgMonoMod_RuntimeDetour)/lib/net452/MonoMod.RuntimeDetour.dll" />
+    <MergedLibrary Include="$(PkgMonoMod_Utils)/lib/net452/MonoMod.Utils.dll" />
+    <MergedLibrary Include="$(PkgMono_Cecil)/lib/net40/Mono.Cecil.dll" />
+  </ItemGroup>
+</Project>

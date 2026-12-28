@@ -1,32 +1,27 @@
 <#
 .SYNOPSIS
-    Builds the mod and copies it into the installed game. Needs BepInEx 5 (x64) there already.
+    Builds the mod and installs it in the game. Replaces the edition that is there.
 .EXAMPLE
     ./scripts/Install-Mod.ps1
+.EXAMPLE
+    ./scripts/Install-Mod.ps1 -Edition BepInEx
 .EXAMPLE
     ./scripts/Install-Mod.ps1 -Uninstall
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [string]$GameDir = 'C:\Program Files (x86)\Steam\steamapps\common\Ultimate Chicken Horse',
+    [ValidateSet('Standalone', 'BepInEx')][string]$Edition = 'Standalone',
     [switch]$Uninstall
 )
 $ErrorActionPreference = 'Stop'
-$repo = Split-Path $PSScriptRoot
-$target = "$GameDir\BepInEx\plugins\MorePlayers"
+if (-not (Test-Path "$GameDir\UltimateChickenHorse.exe")) { throw "No game at '$GameDir'. Pass -GameDir." }
 
-if ($Uninstall) {
-    if (Test-Path $target) { Remove-Item "$target\UchMorePlayers*.dll" }
-    "Removed the mod from $target"
-    return
+if (-not $Uninstall) { $package = & "$PSScriptRoot/New-Package.ps1" -Version 0.1.0 -Edition $Edition }
+& "$PSScriptRoot/Remove-Mod.ps1" $GameDir
+if ($Uninstall) { "Removed the mod from $GameDir"; return }
+
+if ($PSCmdlet.ShouldProcess($GameDir, "Install the $Edition edition")) {
+    Expand-Archive $package $GameDir -Force
+    "Installed the $Edition edition in $GameDir"
 }
-
-if (-not (Test-Path "$GameDir\BepInEx\core\BepInEx.dll")) {
-    throw "BepInEx is not installed in '$GameDir'. Unpack BepInEx_win_x64_5.4.23.6.zip there first: https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6"
-}
-
-dotnet build "$repo\src\MorePlayers" -c Release -v q --nologo
-if ($LASTEXITCODE) { throw 'The build failed.' }
-New-Item -ItemType Directory -Force $target | Out-Null
-Copy-Item "$repo\src\MorePlayers\bin\Release\netstandard2.1\UchMorePlayers.dll" $target
-"Installed in $target. The limit is in BepInEx\config\christophervr.uch.moreplayers.cfg after the first start."

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using MorePlayers.Core;
 using MorePlayers.Harness.Running;
 using UnityEngine;
 
@@ -17,10 +16,10 @@ namespace MorePlayers.Harness.Reporting
         private string stage = "startup";
         private bool finished;
 
-        public Report(RunOptions options, PlayerLimit limit)
+        public Report(RunOptions options)
         {
             Players = options.Players;
-            MaxPlayers = limit.Max;
+            MaxPlayers = options.MaxPlayers;
             Levels = options.Levels.Select(level => level.ToString()).ToList();
         }
 

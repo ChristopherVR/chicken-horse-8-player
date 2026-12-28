@@ -1,8 +1,7 @@
 using System;
-using BepInEx;
-using BepInEx.Configuration;
 using MorePlayers.Core;
 using MorePlayers.Core.Rules;
+using MorePlayers.Core.Settings;
 using MorePlayers.Features;
 using MorePlayers.GameRules;
 using MorePlayers.Hooks;
@@ -10,49 +9,39 @@ using MorePlayers.Layout;
 
 namespace MorePlayers
 {
-    /// <summary>Where BepInEx starts the mod. Reads the setting and puts the parts together.</summary>
-    [BepInPlugin(PluginInfo.Id, PluginInfo.Name, PluginInfo.Version)]
-    [BepInProcess(PluginInfo.GameProcess)]
-    public sealed class Plugin : BaseUnityPlugin
+    /// <summary>The mod, however it was started. Puts the parts together.</summary>
+    public sealed class Mod
     {
-        /// <summary>The limit in force: the game's own when the mod is off or could not start.</summary>
-        public PlayerLimit Limit { get; private set; } = PlayerLimit.OfTheGame;
+        private readonly IModLog log;
 
-        private void Awake()
+        public Mod(IModLog log) => this.log = log;
+
+        public void Start(IModSettings settings)
         {
-            var wanted = new PlayerLimit(ReadMaxPlayers());
-            if (!wanted.IsRaised)
+            var limit = new PlayerLimit(settings.MaxPlayers);
+            if (!limit.IsRaised)
             {
-                Logger.LogInfo($"The limit is set to {wanted}, so the game is left as it is.");
+                log.Info($"The limit is set to {limit}, so the game is left as it is.");
                 return;
             }
 
             var hooks = new MonoModGameHooks(new GameCode(typeof(LobbyManager).Assembly));
             try
             {
-                foreach (var feature in CreateFeatures(wanted))
+                foreach (var feature in CreateFeatures(limit))
                 {
                     feature.Install(hooks);
                 }
 
-                Limit = wanted;
-                Logger.LogInfo($"Raised the limit to {wanted}.");
+                log.Info($"Raised the limit to {limit}.");
             }
             catch (Exception e)
             {
                 // Half a mod would crash in the middle of a match. Four players still work.
                 hooks.Dispose();
-                Logger.LogError($"This version of the game is not supported, so the limit stays at {Limit}. {e}");
+                log.Error($"This version of the game is not supported, so the limit stays at {PlayerLimit.OfTheGame}. {e}");
             }
         }
-
-        private int ReadMaxPlayers() => Config.Bind(
-            PluginInfo.SettingsSection,
-            PluginInfo.MaxPlayersSetting,
-            PlayerLimit.Highest,
-            new ConfigDescription(
-                $"Most players in one game. {PlayerLimit.Vanilla} leaves the game untouched. Everyone in an online game needs the mod with the same value. Restart the game to apply.",
-                new AcceptableValueRange<int>(PlayerLimit.Vanilla, PlayerLimit.Highest))).Value;
 
         /// <summary>The features that are most likely to reject an unknown game version come first.</summary>
         private static IFeature[] CreateFeatures(PlayerLimit limit)

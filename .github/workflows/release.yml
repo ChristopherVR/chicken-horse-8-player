@@ -40,7 +40,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION" "artifacts/UchMorePlayers-$VERSION.zip" \
+          gh release create "v$VERSION" "artifacts/UchMorePlayers-$VERSION.zip" "artifacts/UchMorePlayers-BepInEx-$VERSION.zip" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "More Players $VERSION" --generate-notes \
-            --notes "Unpack the zip into the game folder, next to UltimateChickenHorse.exe, and start the game. It has everything, including the mod loader BepInEx."
+            --notes "Download **UchMorePlayers-$VERSION.zip**, unpack everything in it into the game folder, next to UltimateChickenHorse.exe, and start the game. Only take the BepInEx zip if you use other BepInEx mods."

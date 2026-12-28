@@ -1,0 +1,12 @@
+<Project>
+  <!-- An edition is one way to start the mod. Puts everything in one file. Starts from obj, so that a rebuild does not merge twice. -->
+  <Target Name="MergeIntoOneFile" AfterTargets="Build">
+    <ItemGroup>
+      <MergedAssembly Include="@(IntermediateAssembly->'%(FullPath)')" />
+      <MergedAssembly Include="@(ReferencePath)" Condition="$([System.String]::new('%(Filename)').StartsWith('$(AssemblyName).'))" />
+      <MergedAssembly Include="@(MergedLibrary)" />
+      <MergeSearchFolder Include="@(ReferencePath->'%(RootDir)%(Directory)')" />
+    </ItemGroup>
+    <ILRepack InputAssemblies="@(MergedAssembly)" LibraryPath="@(MergeSearchFolder->Distinct())" TargetKind="SameAsPrimaryAssembly" DebugInfo="false" AllowedDuplicateNamespaces="System.Runtime.CompilerServices" OutputFile="$(OutDir)$(TargetFileName)" />
+  </Target>
+</Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The edition for players who use other BepInEx mods too. -->
+  <Import Project="../Edition.props" />
+  <PropertyGroup>
+    <RootNamespace>MorePlayers.BepInExEdition</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

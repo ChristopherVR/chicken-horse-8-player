@@ -12,6 +12,9 @@ namespace MorePlayers.Harness.Levels
     {
         private const float OpenSeconds = 30;
         private const float SettleSeconds = 0.5f;
+
+        /// <summary>Until the game has noticed that a cursor moved, it still has the item from before.</summary>
+        private const float MoveSeconds = 0.1f;
         private const float ReactSeconds = 5;
         private const float PickSeconds = 1.5f;
         private const int MostRounds = 3;
@@ -69,6 +72,7 @@ namespace MorePlayers.Harness.Levels
                 foreach (var target in match.Box.pieces.SelectMany(TargetOf).ToList())
                 {
                     cursor.transform.position = target.ClosestPoint(target.bounds.center);
+                    yield return kit.Wait.Seconds(MoveSeconds);
                     yield return kit.Wait.AtMost(SettleSeconds, () => IsSettledOn(cursor, target));
                     if (!IsSettledOn(cursor, target))
                     {

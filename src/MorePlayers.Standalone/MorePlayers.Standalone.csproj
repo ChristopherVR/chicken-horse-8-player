@@ -11,10 +11,14 @@
     <!-- For the hook on the start of the engine. -->
     <Publicize Include="UnityEngine.CoreModule" PublicizeTarget="All" PublicizeCompilerGenerated="false" IncludeOriginalAttributesAttribute="false" Strip="false" />
   </ItemGroup>
-  <!-- The .NET Framework builds: the .NET Standard ones need assemblies that the game does not have. -->
+  <!--
+    Next to the mod as their authors published them, not merged into it: repacked, they look like an
+    unknown program that changes others, and virus scanners object. These are the .NET Framework
+    builds, because the .NET Standard ones need assemblies that the game does not have.
+  -->
   <ItemGroup>
-    <MergedLibrary Include="$(PkgMonoMod_RuntimeDetour)/lib/net452/MonoMod.RuntimeDetour.dll" />
-    <MergedLibrary Include="$(PkgMonoMod_Utils)/lib/net452/MonoMod.Utils.dll" />
-    <MergedLibrary Include="$(PkgMono_Cecil)/lib/net40/Mono.Cecil.dll" />
+    <None Include="$(PkgMonoMod_RuntimeDetour)/lib/net452/MonoMod.RuntimeDetour.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(PkgMonoMod_Utils)/lib/net452/MonoMod.Utils.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(PkgMono_Cecil)/lib/net40/Mono.Cecil.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 </Project>

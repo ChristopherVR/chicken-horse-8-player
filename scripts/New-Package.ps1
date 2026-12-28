@@ -38,7 +38,8 @@ foreach ($name in $Edition) {
     else {
         Get-ChildItem $staging -Force -Exclude winhttp.dll | Remove-Item -Recurse -Force
         Copy-Item "$project/doorstop_config.ini" $staging
-        $target = $staging
+        $target = New-Item -ItemType Directory "$staging/UchMorePlayers"
+        Copy-Item "$project/bin/Stubs/MonoMod.*.dll", "$project/bin/Stubs/Mono.Cecil.dll" $target
         $zip = Join-Path $OutputFolder "UchMorePlayers-$Version.zip"
     }
     Copy-Item "$project/bin/Stubs/UchMorePlayers.dll" $target

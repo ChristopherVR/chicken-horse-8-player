@@ -10,7 +10,7 @@ Download one of the two zips from the [latest release](https://github.com/Christ
 
 | Zip | For |
 | --- | --- |
-| `UchMorePlayers-<version>.zip` | Most players. Four files, and nothing else to install. |
+| `UchMorePlayers-<version>.zip` | Most players. One folder and two files, and nothing else to install. |
 | `UchMorePlayers-BepInEx-<version>.zip` | Players who use other mods for [BepInEx](https://github.com/BepInEx/BepInEx). Includes BepInEx. |
 
 1. Open the game folder. In Steam: right-click the game, **Manage**, **Browse local files**.
@@ -23,13 +23,15 @@ Use one edition at a time. The first zip replaces the `winhttp.dll` and `doorsto
 
 To remove the mod, delete the files that came from the zip.
 
+If a virus scanner objects, do not turn it off. Check that the zip comes from the releases page here, and [open an issue](https://github.com/ChristopherVR/chicken-horse-8-player/issues) with the name of the file and the warning. Version 0.1.4 of the main zip was reported as `Wacatac.B!ml`; use a newer one.
+
 ## Settings
 
 The game makes the settings file when it first starts with the mod. Restart the game after a change.
 
 | Edition | Settings | Log |
 | --- | --- | --- |
-| Main | `UchMorePlayers.cfg` | `UchMorePlayers.log` |
+| Main | `UchMorePlayers/UchMorePlayers.cfg` | `UchMorePlayers/UchMorePlayers.log` |
 | BepInEx | `BepInEx/config/christophervr.uch.moreplayers.cfg` | `BepInEx/LogOutput.log` |
 
 | Setting | Values | Default |

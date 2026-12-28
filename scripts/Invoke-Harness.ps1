@@ -55,10 +55,10 @@ if (Test-Path "$Sandbox\BepInEx") {
     $start = @()
 }
 else {
-    Copy-Item $harness $Sandbox
-    $settings = "$Sandbox\UchMorePlayers.cfg"
-    $logs = "$Sandbox\UchMorePlayers*.log"
-    $start = '--doorstop-target-assembly', 'UchMorePlayers.Harness.dll' # Starts the mod, then itself.
+    Copy-Item $harness "$Sandbox\UchMorePlayers"
+    $settings = "$Sandbox\UchMorePlayers\UchMorePlayers.cfg"
+    $logs = "$Sandbox\UchMorePlayers\*.log"
+    $start = '--doorstop-target-assembly', 'UchMorePlayers\UchMorePlayers.Harness.dll' # Starts the mod, then itself.
 }
 Set-Content $settings "[General]`nMaxPlayers = $MaxPlayers"
 

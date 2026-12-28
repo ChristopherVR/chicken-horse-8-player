@@ -6,7 +6,7 @@ The game is a Unity 2021.3 game that runs on Mono, so its code is plain .NET in 
 
 | Edition | Doorstop runs | Entry point |
 | --- | --- | --- |
-| Standalone, the main one | `UchMorePlayers.dll` | `Doorstop.Entrypoint.Start`. That is before Unity works, so `EngineStart` hooks a method that the engine calls just before the first scene, and starts the mod there. |
+| Standalone, the main one | `UchMorePlayers/UchMorePlayers.dll` | `Doorstop.Entrypoint.Start`. That is before Unity works, so `EngineStart` hooks a method that the engine calls just before the first scene, and starts the mod there. |
 | BepInEx | BepInEx, which loads `BepInEx/plugins` | `Plugin.Awake` |
 
 Both only provide a log and the settings, and then call `Mod.Start`. From there the mod changes methods in memory with MonoMod. No game file is modified.
@@ -31,7 +31,7 @@ Both only provide a log and the settings, and then call `Mod.Start`. From there 
 | `MorePlayers.Harness` | Plays the game and reports, with either edition | MorePlayers.Standalone |
 | `MorePlayers.Tests` | Tests that run without the game | GameRules |
 
-`src/Edition.props` and `src/Edition.targets` merge everything an edition needs into one `UchMorePlayers.dll`. For Standalone that includes MonoMod and Mono.Cecil, which BepInEx otherwise provides.
+`src/Edition.props` and `src/Edition.targets` merge the mod's own projects into one `UchMorePlayers.dll`. Standalone also ships MonoMod and Mono.Cecil, which BepInEx otherwise provides. They stay separate files, exactly as published: merged into the mod, Microsoft Defender reported the result as `Wacatac.B!ml`.
 
 A feature implements `IFeature` and gets what it needs through its constructor. It changes the game only through `IGameHooks`. If any feature throws while installing, `Mod` disposes the hooks, which undoes all of them.
 

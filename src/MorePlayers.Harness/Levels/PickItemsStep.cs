@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using MorePlayers.Harness.Input;
 using MorePlayers.Harness.Stages;
@@ -13,6 +14,7 @@ namespace MorePlayers.Harness.Levels
         private const float SettleSeconds = 0.5f;
         private const float ReactSeconds = 5;
         private const float PickSeconds = 1.5f;
+        private const int MostRounds = 3;
 
         /// <summary>Closer than this, one item hides another.</summary>
         private const float LeastDistance = 1.2f;
@@ -53,35 +55,57 @@ namespace MorePlayers.Harness.Levels
             kit.Report.Expect(closest > LeastDistance, "items lie apart", $"closest two: {closest:F2}");
         }
 
+        /// <summary>
+        /// Goes past the items until one is taken. Missing an item is fine, but a press on an item
+        /// that the cursor is on has to work.
+        /// </summary>
         private IEnumerator Pick(Match match, GamePlayer player)
         {
             var cursor = match.BoxCursors.FirstOrDefault(c => c.networkNumber == player.networkNumber);
-            foreach (var item in match.Box.pieces.Where(p => cursor != null && p != null).ToList())
+            var missed = 0;
+            var ignored = 0;
+            for (var round = 0; round < MostRounds && cursor != null && match.ItemOf(player) == null; round++)
             {
-                // An item that someone else has just taken can still be there for a moment.
-                if (match.ItemOf(player) != null)
+                foreach (var target in match.Box.pieces.SelectMany(TargetOf).ToList())
                 {
-                    break;
-                }
+                    cursor.transform.position = target.ClosestPoint(target.bounds.center);
+                    yield return kit.Wait.AtMost(SettleSeconds, () => IsSettledOn(cursor, target));
+                    if (!IsSettledOn(cursor, target))
+                    {
+                        missed++;
+                        continue;
+                    }
 
-                cursor.transform.position = item.GetComponentInChildren<Collider2D>().bounds.center;
-                yield return kit.Wait.AtMost(SettleSeconds, () => IsSettledOn(cursor, item));
-                if (IsSettledOn(cursor, item))
-                {
                     yield return kit.Press(kit.Pads.Of(player.LocalPlayer), VirtualPad.Accept);
                     yield return kit.Wait.AtMost(PickSeconds, () => match.ItemOf(player) != null);
+                    if (match.ItemOf(player) != null)
+                    {
+                        break;
+                    }
+
+                    ignored++;
                 }
             }
 
             var picked = match.ItemOf(player);
-            kit.Report.Expect(picked != null, $"player {player.networkNumber} picks an item", picked == null ? "none" : picked.Name);
+            kit.Report.Expect(
+                picked != null && ignored == 0,
+                $"player {player.networkNumber} picks an item",
+                $"{(picked == null ? "none" : picked.Name)}, missed {missed}, ignored {ignored}");
         }
+
+        /// <summary>Where to click for an item, unless someone has taken it.</summary>
+        private static IEnumerable<Collider2D> TargetOf(PickableBlock item) =>
+            item == null ? Enumerable.Empty<Collider2D>() : item.PickColliders.Where(collider => collider.enabled).Take(1);
 
         /// <summary>
         /// The game ignores a press in the moment that a cursor goes from one item to another, so
         /// both the last and the current check have to give this item.
         /// </summary>
-        private static bool IsSettledOn(PartyPickCursor cursor, PickableBlock item) =>
-            ReferenceEquals(cursor.hoveredPick, item) && ReferenceEquals(cursor.lastHoveredPick, item);
+        private static bool IsSettledOn(PartyPickCursor cursor, Collider2D target)
+        {
+            var item = target.GetComponentInParent<PickableBlock>();
+            return ReferenceEquals(cursor.hoveredPick, item) && ReferenceEquals(cursor.lastHoveredPick, item);
+        }
     }
 }

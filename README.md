@@ -6,12 +6,15 @@ Every player picks an item from the party box, places it, runs, and gets a line 
 
 ## Install
 
-1. Unpack [BepInEx 5.4.23.6 (win x64)](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) into the game folder.
-2. Unpack the zip of the [latest release](https://github.com/ChristopherVR/chicken-horse-8-player/releases/latest) into the game folder too.
+1. Download `UchMorePlayers-<version>.zip` from the [latest release](https://github.com/ChristopherVR/chicken-horse-8-player/releases/latest).
+2. Unpack it into the game folder, next to `UltimateChickenHorse.exe`. In Steam: right-click the game, **Manage**, **Browse local files**.
+3. Start the game.
 
-To remove the mod, delete `BepInEx/plugins/MorePlayers`.
+The zip has everything, including the mod loader [BepInEx](https://github.com/BepInEx/BepInEx). Updating works the same way and keeps your settings.
 
-To install your own build instead, run `./scripts/Install-Mod.ps1` (add `-GameDir` if the game is not in the default Steam folder).
+To remove the mod, delete `BepInEx/plugins/MorePlayers`. If you have no other mods, you can also delete the `BepInEx` folder, `winhttp.dll`, `doorstop_config.ini` and `.doorstop_version`.
+
+To install your own build into a game that already has BepInEx, run `./scripts/Install-Mod.ps1` (add `-GameDir` if the game is not in the default Steam folder).
 
 ## Settings
 
@@ -48,4 +51,4 @@ See [docs/architecture.md](docs/architecture.md) for how the mod works.
 
 All work goes straight to `main`, and every push to `main` publishes a release. The build server does not have the game, so run `dotnet test` and the harness before you push.
 
-This is a fan project. It is not made or supported by Clever Endeavour Games, and contains no files from the game.
+This is a fan project. It is not made or supported by Clever Endeavour Games, and contains no files from the game. [third-party](third-party/README.md) lists the other software in a release.

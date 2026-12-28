@@ -39,11 +39,14 @@ if (-not $SkipBuild) {
     if ($LASTEXITCODE) { throw 'The build failed.' }
 }
 
-$plugins = New-Item -ItemType Directory -Force "$Sandbox\BepInEx\plugins\MorePlayers"
-foreach ($project in 'MorePlayers', 'MorePlayers.Harness') {
-    Copy-Item "$repo\src\$project\bin\Release\netstandard2.1\UchMorePlayers*.dll" $plugins
+# As for a player who has no BepInEx yet: everything has to come out of the package.
+if ($Package) {
+    Remove-Item "$Sandbox\BepInEx", "$Sandbox\winhttp.dll", "$Sandbox\doorstop_config.ini", "$Sandbox\.doorstop_version" -Recurse -Force -ErrorAction Ignore
+    Expand-Archive $Package $Sandbox -Force
 }
-if ($Package) { Expand-Archive $Package $Sandbox -Force }
+$plugins = New-Item -ItemType Directory -Force "$Sandbox\BepInEx\plugins\MorePlayers"
+Copy-Item "$repo\src\MorePlayers.Harness\bin\Release\netstandard2.1\UchMorePlayers.Harness.dll" $plugins
+if (-not $Package) { Copy-Item "$repo\src\MorePlayers\bin\Release\netstandard2.1\UchMorePlayers*.dll" $plugins }
 $config = New-Item -ItemType Directory -Force "$Sandbox\BepInEx\config"
 Set-Content "$config\christophervr.uch.moreplayers.cfg" "[General]`nMaxPlayers = $MaxPlayers"
 

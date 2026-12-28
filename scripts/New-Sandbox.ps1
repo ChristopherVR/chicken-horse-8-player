@@ -12,8 +12,6 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-$bepInExUrl = 'https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip'
-$bepInExHash = '6c57a714a892efb4e9e1fef63d608a3391f30ec984031c465404e4ee381a0755'
 $oldName = 'Ultimate Chicken Horse'
 $newName = 'Ultimate Chicken Tests' # Must be as long as the old name: it is patched in place.
 
@@ -24,9 +22,7 @@ robocopy $GameDir $Sandbox /E /XD BepInEx /NFL /NDL /NJH /NJS /NP /MT:16 | Out-N
 if ($LASTEXITCODE -ge 8) { throw "Copying the game failed (robocopy $LASTEXITCODE)." }
 $global:LASTEXITCODE = 0
 
-$zip = Join-Path (Split-Path $Sandbox) (Split-Path $bepInExUrl -Leaf)
-if (-not (Test-Path $zip) -or (Get-FileHash $zip).Hash -ne $bepInExHash) { Invoke-WebRequest $bepInExUrl -OutFile $zip }
-if ((Get-FileHash $zip).Hash -ne $bepInExHash) { throw 'The BepInEx download does not match the expected hash.' }
+$zip = & "$PSScriptRoot/Get-BepInEx.ps1" (Split-Path $Sandbox)
 Expand-Archive $zip $Sandbox -Force
 
 # Lets the copy start without going through the Steam client's launcher.

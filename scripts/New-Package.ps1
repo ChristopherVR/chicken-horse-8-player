@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-    Builds the mod without the game and packs it into a zip that unpacks into the game folder.
+    Makes the zip of a release: the mod, BepInEx and the licenses. Unpacked in the game folder, it is
+    all that a player needs. Builds without the game.
 .EXAMPLE
     ./scripts/New-Package.ps1 -Version 0.1.5
 #>
@@ -18,8 +19,16 @@ $zip = Join-Path $OutputFolder "UchMorePlayers-$Version.zip"
 dotnet build "$repo/src/MorePlayers" -c Release -p:UseGameStubs=true -p:Version=$Version --nologo
 if ($LASTEXITCODE) { throw 'The build failed.' }
 
-New-Item -ItemType Directory -Force $plugin | Out-Null
+# Start empty, so that nothing of an earlier package comes along.
+if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
+New-Item -ItemType Directory $plugin | Out-Null
+Expand-Archive (& "$PSScriptRoot/Get-BepInEx.ps1" $OutputFolder) $staging -Force
+Remove-Item (Join-Path $staging 'changelog.txt')
 Copy-Item "$repo/src/MorePlayers/bin/Stubs/UchMorePlayers*.dll" $plugin
 Copy-Item "$repo/README.md" $plugin
-Compress-Archive (Join-Path $staging 'BepInEx') $zip -Force
+Copy-Item "$repo/third-party" $plugin -Recurse
+
+# Not Compress-Archive: it leaves out files that start with a dot on Linux.
+if (Test-Path $zip) { Remove-Item $zip }
+[IO.Compression.ZipFile]::CreateFromDirectory([IO.Path]::GetFullPath($staging), [IO.Path]::GetFullPath($zip))
 "Packed $zip"
